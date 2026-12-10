@@ -38,26 +38,29 @@ function useCountUp(end: number, duration: number = 2000, startCounting: boolean
   return count;
 }
 
-function StatValue({ value, isVisible }: { value: string; isVisible: boolean }) {
-  const numericMatch = value.match(/^([\d,]+)(\+?)$/);
+function parseStat(value: string) {
   const euroMatch = value.match(/^€([\d,]+)([MK]?)(\+?)$/);
-
   if (euroMatch) {
-    const num = parseInt(euroMatch[1].replace(/,/g, ""), 10);
-    const suffix = euroMatch[2];
-    const plus = euroMatch[3];
-    const count = useCountUp(num, 2000, isVisible);
-    return <>{`€${count}${suffix}${plus}`}</>;
+    return {
+      num: parseInt(euroMatch[1].replace(/,/g, ""), 10),
+      format: (n: number) => `€${n}${euroMatch[2]}${euroMatch[3]}`,
+    };
   }
-
+  const numericMatch = value.match(/^([\d,]+)(\+?)$/);
   if (numericMatch) {
-    const num = parseInt(numericMatch[1].replace(/,/g, ""), 10);
-    const plus = numericMatch[2];
-    const count = useCountUp(num, 2000, isVisible);
-    return <>{`${count}${plus}`}</>;
+    return {
+      num: parseInt(numericMatch[1].replace(/,/g, ""), 10),
+      format: (n: number) => `${n}${numericMatch[2]}`,
+    };
   }
+  return null;
+}
 
-  return <>{value}</>;
+function StatValue({ value, isVisible }: { value: string; isVisible: boolean }) {
+  const parsed = parseStat(value);
+  // Hook is always called (rules of hooks); non-numeric values just ignore it.
+  const count = useCountUp(parsed?.num ?? 0, 2000, isVisible && parsed !== null);
+  return <>{parsed ? parsed.format(count) : value}</>;
 }
 
 export function Stats({ stats }: StatsProps) {

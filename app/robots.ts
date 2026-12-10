@@ -1,8 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://midnightautostudio.com"
-).replace(/\/$/, "");
+import { SITE_URL } from "./lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -10,10 +7,11 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/_next/"],
+        // Never block /_next/: it serves the CSS, JS and optimised images
+        // Google needs to render the pages.
+        disallow: ["/api/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

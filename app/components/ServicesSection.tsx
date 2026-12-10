@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 export interface ServiceItem {
   title: string;
   description: string;
+  /** Dedicated service page. */
+  href?: string;
 }
 
 interface ServicesSectionProps {
@@ -12,6 +15,7 @@ interface ServicesSectionProps {
   title: string;
   subtitle: string;
   items: ServiceItem[];
+  moreLabel?: string;
 }
 
 export function ServicesSection({
@@ -19,6 +23,7 @@ export function ServicesSection({
   title,
   subtitle,
   items,
+  moreLabel = "Več o storitvi",
 }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -86,12 +91,30 @@ export function ServicesSection({
               </p>
 
               <h3 className="mb-1.5 text-[18px] font-semibold tracking-[-0.01em] transition-transform duration-300 group-hover:-translate-y-[2px] md:text-[20px]">
-                {item.title}
+                {item.href ? (
+                  <Link
+                    href={item.href}
+                    className="rounded-sm after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  >
+                    {item.title}
+                  </Link>
+                ) : (
+                  item.title
+                )}
               </h3>
 
               <p className="mx-auto max-w-[240px] text-sm leading-[1.6] text-white/[0.7] md:mx-0">
                 {item.description}
               </p>
+
+              {item.href && (
+                <span
+                  aria-hidden="true"
+                  className="mt-3 inline-block text-[10px] uppercase tracking-[0.28em] text-white/45 transition-colors group-hover:text-white/80"
+                >
+                  {moreLabel} →
+                </span>
+              )}
             </div>
           ))}
         </div>

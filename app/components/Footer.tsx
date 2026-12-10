@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { openCookieSettings } from "./CookieConsent";
+import { SiteLinksFooter } from "./SiteChrome";
 
 interface FooterProps {
   tagline: string;
@@ -19,6 +20,7 @@ export function Footer({
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.06] px-6 py-14 md:py-16">
       <div className="mx-auto max-w-6xl relative z-10">
+        <SiteLinksFooter className="mb-14 border-b border-white/[0.06] pb-14" />
         <div className="flex flex-col items-center text-center">
           <div className="mb-8 flex items-center justify-center gap-4">
             <div className="h-px w-10 bg-white/[0.08]" />
@@ -32,13 +34,13 @@ export function Footer({
             {tagline}
           </p>
 
-          <p className="mt-6 text-[11px] md:text-xs tracking-[0.28em] uppercase text-white/35">
+          <p className="mt-6 text-[11px] md:text-xs tracking-[0.28em] uppercase text-white/60">
             Midnight Auto Studio
           </p>
 
           <nav
             aria-label="Legal"
-            className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] tracking-[0.14em] uppercase text-white/45"
+            className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] tracking-[0.14em] uppercase text-white/65"
           >
             <Link
               href="/privacy"

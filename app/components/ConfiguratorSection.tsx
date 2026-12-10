@@ -79,26 +79,49 @@ export function ConfiguratorSection({
     }
   }, [videoId]);
 
+  // Performance: the YouTube iframe API (+ player, ~1 MB of third-party JS)
+  // is only requested once the section is about to scroll into view, instead
+  // of on every page load. Behaviour once loaded is unchanged.
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadVideo(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-    const tag = document.createElement("script");
-    tag.src = "https://www.youtube.com/iframe_api";
-    const firstScriptTag = document.getElementsByTagName("script")[0];
-    firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
-
-    window.onYouTubeIframeAPIReady = initPlayer;
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
 
     if (window.YT && window.YT.Player) {
       initPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = initPlayer;
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.async = true;
+        document.body.appendChild(tag);
+      }
     }
 
     return () => {
       if (playerRef.current) {
         playerRef.current.destroy();
+        playerRef.current = null;
       }
     };
-  }, [initPlayer]);
+  }, [initPlayer, shouldLoadVideo]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(

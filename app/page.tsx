@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
 import { Stats } from "./components/Stats";
@@ -21,37 +21,15 @@ import { Footer } from "./components/Footer";
 import { CookieConsent } from "./components/CookieConsent";
 import { Analytics } from "./components/Analytics";
 import { useLocalStorageString } from "./components/useLocalStorage";
+import { CONTACT as SITE_CONTACT } from "./lib/site";
+import { SERVICE_ORDER, servicePath } from "./lib/services";
 
 const ALLOWED_LANGS = ["sl", "en", "de"] as const;
 
 const CONTACT = {
-  email: "info.midnightautostudio@gmail.com",
-  instagram: "https://instagram.com/midnightautostudio.eu",
-  phone: "tel:+38640813855",
-};
-
-const HERO_VIDEO =
-  "https://cdn.coverr.co/videos/coverr-a-car-in-a-showroom-2584/1080p.mp4";
-
-const IMG = {
-  m4: "https://images.unsplash.com/photo-1617531653332-bd46c24f2068?q=80&w=1600&auto=format&fit=crop",
-  p911: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1600&auto=format&fit=crop",
-  rs6: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?q=80&w=1600&auto=format&fit=crop",
-  cfgGloss:
-    "https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1800&auto=format&fit=crop",
-  cfgSatin:
-    "https://images.unsplash.com/photo-1517142089942-ba376ce32a0b?q=80&w=1800&auto=format&fit=crop",
-  cfgMatte:
-    "https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?q=80&w=1800&auto=format&fit=crop",
-  studio:
-    "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=1600&auto=format&fit=crop",
-  warranty:
-    "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?q=80&w=1600&auto=format&fit=crop",
-  care: "https://images.unsplash.com/photo-1607863680198-23d4b2565df0?q=80&w=1600&auto=format&fit=crop",
-  delivery:
-    "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=1600&auto=format&fit=crop",
-  certificate:
-    "https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=1600&auto=format&fit=crop",
+  email: SITE_CONTACT.email,
+  instagram: SITE_CONTACT.instagram,
+  phone: `tel:${SITE_CONTACT.phoneE164}`,
 };
 
 type Lang = "sl" | "en" | "de";
@@ -272,7 +250,7 @@ const I18N: Record<Lang, Dict> = {
     selectedKicker: "SELECTED",
     featuredTitle: "FEATURED BUILDS",
     featuredSub:
-      "Real projects. Premium materials. Precision edges. Images are placeholders — swap with your own when ready.",
+      "Real projects. Premium materials. Precision edges.",
     galleryKicker: "CINEMATIC",
     galleryTitle: "PROJECT GALLERY",
     gallerySub:
@@ -445,7 +423,7 @@ const I18N: Record<Lang, Dict> = {
     selectedKicker: "AUSWAHL",
     featuredTitle: "AUSGEWÄHLTE PROJEKTE",
     featuredSub:
-      "Echte Projekte. Premium-Materialien. Präzise Kanten. Bilder sind Platzhalter — später durch eigene ersetzen.",
+      "Echte Projekte. Premium-Materialien. Präzise Kanten.",
     galleryKicker: "CINEMATIC",
     galleryTitle: "PROJEKTGALERIE",
     gallerySub:
@@ -641,25 +619,33 @@ export default function Home() {
     return (k: string) => dict[k] ?? I18N.en[k] ?? k;
   }, [lang]);
 
+  // The server-rendered <title>/<meta description> (from layout metadata) are
+  // the Slovenian, SEO-optimised versions and must stay untouched for "sl" —
+  // that is what crawlers render. Only EN/DE visitors get localised strings.
   useEffect(() => {
-    document.title = `Midnight Auto Studio | ${lang === "sl" ? "Premium zaščita" : lang === "de" ? "Premium Schutz" : "Premium Protection"}`;
-
-    const description =
-      lang === "sl"
-        ? "Premium PPF, wrap, tint in detailing studio za BMW M, Audi RS in Porsche. 3D design preview pred montažo."
-        : lang === "de"
-          ? "Premium Studio für PPF, Wrap, Tönung und Detailing für BMW M, Audi RS und Porsche. 3D-Vorschau vor der Montage."
-          : "Premium PPF, wrap, tint and detailing studio for BMW M, Audi RS and Porsche. 3D design preview before installation.";
-
-    let meta = document.querySelector(
+    const meta = document.querySelector(
       'meta[name="description"]'
     ) as HTMLMetaElement | null;
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "description";
-      document.head.appendChild(meta);
+    const original = {
+      title: document.title,
+      description: meta?.content ?? "",
+    };
+    if (lang === "sl") return;
+
+    document.title =
+      lang === "de"
+        ? "Midnight Auto Studio | PPF, Car Wrap, Scheibentönung & Detailing"
+        : "Midnight Auto Studio | PPF, Car Wrap, Window Tint & Detailing";
+    if (meta) {
+      meta.content =
+        lang === "de"
+          ? "Premium Studio für PPF-Lackschutzfolie, Car Wrap, Scheibentönung und Detailing für BMW M, Audi RS und Porsche. 3D-Vorschau vor der Montage."
+          : "Premium studio for paint protection film (PPF), car wrapping, window tinting and detailing for BMW M, Audi RS and Porsche. 3D design preview before installation.";
     }
-    meta.content = description;
+    return () => {
+      document.title = original.title;
+      if (meta) meta.content = original.description;
+    };
   }, [lang]);
 
   const projects = useMemo(
@@ -671,22 +657,6 @@ export default function Home() {
     []
   );
 
-  const gallery = useMemo(
-    () => [
-      { src: IMG.p911, label: "Porsche 911 · Design Preview Approved" },
-      { src: IMG.m4, label: "BMW M4 · Edge-Wrapped Panels" },
-      { src: IMG.rs6, label: "Audi RS6 · Track Spec Coverage" },
-      {
-        src: "https://images.unsplash.com/photo-1603386329225-868f9b1ee6d9?q=80&w=1800&auto=format&fit=crop",
-        label: "Studio · Controlled Lighting Environment",
-      },
-      {
-        src: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=1800&auto=format&fit=crop",
-        label: "Detail · Cut Lines & Precision Finish",
-      },
-    ],
-    []
-  );
 
 
   return (
@@ -700,6 +670,13 @@ export default function Home() {
 
       <Hero
         lang={lang}
+        h1Text={
+          lang === "sl"
+            ? "Midnight Auto Studio – PPF zaščitna folija, car wrap, zatemnitev stekel in detailing"
+            : lang === "de"
+              ? "Midnight Auto Studio – PPF-Lackschutzfolie, Car Wrap, Scheibentönung und Detailing"
+              : "Midnight Auto Studio – paint protection film, car wrapping, window tinting and detailing"
+        }
         requestText={t("request")}
         viewBuildsText={t("viewBuilds")}
         limitedText={t("limited")}
@@ -1032,11 +1009,12 @@ export default function Home() {
         title={t("servicesTitle")}
         subtitle={t("servicesSub")}
         items={[
-          { title: t("s1t"), description: t("s1d") },
-          { title: t("s2t"), description: t("s2d") },
-          { title: t("s3t"), description: t("s3d") },
-          { title: t("s4t"), description: t("s4d") },
+          { title: t("s1t"), description: t("s1d"), href: servicePath(SERVICE_ORDER[0]) },
+          { title: t("s2t"), description: t("s2d"), href: servicePath(SERVICE_ORDER[1]) },
+          { title: t("s3t"), description: t("s3d"), href: servicePath(SERVICE_ORDER[2]) },
+          { title: t("s4t"), description: t("s4d"), href: servicePath(SERVICE_ORDER[3]) },
         ]}
+        moreLabel={lang === "sl" ? "Več o storitvi" : lang === "de" ? "Mehr erfahren" : "Learn more"}
       />
 
       <PricingSection

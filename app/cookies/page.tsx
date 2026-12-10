@@ -8,12 +8,6 @@ export const metadata: Metadata = {
     "Details of the cookies used on midnightautostudio.com and how to manage your consent.",
   alternates: {
     canonical: "/cookies",
-    languages: {
-      "x-default": "/cookies",
-      sl: "/cookies",
-      en: "/cookies",
-      de: "/cookies",
-    },
   },
   openGraph: {
     type: "article",

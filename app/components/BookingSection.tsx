@@ -97,7 +97,7 @@ export function BookingSection({
       setVehicle("");
       setEmail("");
       onServiceChange("");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("EmailJS error:", JSON.stringify(err));
       setStatus("error");
     }
@@ -139,19 +139,30 @@ export function BookingSection({
           >
             <div className="border-t border-white/[0.06] pt-8">
               <form onSubmit={handleSubmit} className="space-y-4">
+                <label htmlFor="booking-vehicle" className="sr-only">
+                  {vehiclePlaceholder}
+                </label>
                 <input
+                  id="booking-vehicle"
+                  name="vehicle"
+                  autoComplete="off"
                   value={vehicle}
                   onChange={(e) => setVehicle(e.target.value)}
                   placeholder={vehiclePlaceholder}
                   required
-                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white placeholder:text-white/28 outline-none transition-colors duration-300 focus:border-white/[0.18]"
+                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white placeholder:text-white/28 outline-none transition-colors duration-300 focus:border-white/[0.18] focus-visible:ring-2 focus-visible:ring-white/30"
                 />
 
+                <label htmlFor="booking-service" className="sr-only">
+                  {opt0}
+                </label>
                 <select
+                  id="booking-service"
+                  name="service"
                   value={service}
                   onChange={(e) => onServiceChange(e.target.value)}
                   required
-                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white outline-none transition-colors duration-300 focus:border-white/[0.18]"
+                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white outline-none transition-colors duration-300 focus:border-white/[0.18] focus-visible:ring-2 focus-visible:ring-white/30"
                 >
                   <option value="" className="bg-black text-white">
                     {opt0}
@@ -164,25 +175,31 @@ export function BookingSection({
                   <option className="bg-black text-white">{opt6}</option>
                 </select>
 
+                <label htmlFor="booking-email" className="sr-only">
+                  {emailPlaceholder}
+                </label>
                 <input
+                  id="booking-email"
+                  name="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   type="email"
                   placeholder={emailPlaceholder}
                   required
-                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white placeholder:text-white/28 outline-none transition-colors duration-300 focus:border-white/[0.18]"
+                  className="w-full border border-white/[0.08] bg-white/[0.02] px-5 py-4 text-sm text-white placeholder:text-white/28 outline-none transition-colors duration-300 focus:border-white/[0.18] focus-visible:ring-2 focus-visible:ring-white/30"
                 />
 
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full border border-white/[0.12] py-4 text-sm tracking-[0.18em] uppercase text-white transition-all duration-300 hover:bg-white hover:text-black disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full border border-white/[0.12] py-4 text-sm tracking-[0.18em] uppercase text-white transition-all duration-300 hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {status === "sending" ? "POŠILJANJE..." : submitLabel}
                 </button>
               </form>
 
-              <p className="mt-4 text-xs leading-relaxed">
+              <p className="mt-4 text-xs leading-relaxed" aria-live="polite">
                 {status === "sent" && (
                   <span className="text-green-400/70">
                     Zahteva poslana. Odgovorimo v 24–48h.
@@ -230,7 +247,7 @@ export function BookingSection({
                 <a
                   href={contact.instagram}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="flex items-center justify-between gap-4 border-b border-white/[0.06] py-5 transition-colors duration-300 hover:text-white"
                 >
                   <span className="text-sm text-white/[0.78]">{qc2}</span>

@@ -138,13 +138,10 @@ export function WindowTintSection({
 
             {/* Reveal overlay (left side) */}
             <div
-              className="absolute inset-y-0 left-0 overflow-hidden"
-              style={{ width: `${slider}%` }}
+              className="absolute inset-0"
+              style={{ clipPath: `inset(0 ${100 - slider}% 0 0)` }}
             >
-              <div
-                className="absolute inset-y-0 left-0"
-                style={{ width: containerRef.current?.offsetWidth || "100%" }}
-              >
+              <div className="absolute inset-0">
                 <Image
                   src={beforeImage}
                   alt="Pred temnenjem stekel"

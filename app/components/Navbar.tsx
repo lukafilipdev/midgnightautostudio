@@ -58,6 +58,7 @@ export function Navbar({ lang, setLang, scrolled, bookText }: NavbarProps) {
                         isActive ? "text-black" : "text-white/70 hover:text-white"
                       }`}
                       aria-pressed={isActive}
+                      aria-label={`${item.label} (${item.key === "sl" ? "Slovenščina" : item.key === "de" ? "Deutsch" : "English"})`}
                     >
                       {item.label}
                     </button>
@@ -88,6 +89,7 @@ export function Navbar({ lang, setLang, scrolled, bookText }: NavbarProps) {
                   isActive ? "text-white" : "text-white/40"
                 }`}
                 aria-pressed={isActive}
+                aria-label={`${item.label} (${item.key === "sl" ? "Slovenščina" : item.key === "de" ? "Deutsch" : "English"})`}
               >
                 {item.label}
                 <span

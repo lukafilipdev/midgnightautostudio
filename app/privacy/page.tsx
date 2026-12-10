@@ -7,12 +7,6 @@ export const metadata: Metadata = {
     "How Midnight Auto Studio processes personal data in line with the EU GDPR and the Slovenian ZVOP-2.",
   alternates: {
     canonical: "/privacy",
-    languages: {
-      "x-default": "/privacy",
-      sl: "/privacy",
-      en: "/privacy",
-      de: "/privacy",
-    },
   },
   openGraph: {
     type: "article",
